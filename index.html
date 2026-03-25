@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="description" content="FlyBy flight school — student performance calculator for CRUZ and P2008." />
+    <title>FlyBy — Student Performance</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700;1,9..40,400&family=JetBrains+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/styles.css" />
+  </head>
+  <body>
+    <div class="page-bg" aria-hidden="true"></div>
+
+    <header class="app-header">
+      <div class="app-header-inner">
+        <a class="brand-mark" href="#" id="brand-home" aria-label="FlyBy home">
+          <img class="logo" src="images/logo-flyby.png" alt="FlyBy" width="180" height="47" />
+        </a>
+        <div class="app-header-actions">
+          <span class="badge-plane" id="header-plane"></span>
+          <button type="button" class="btn btn-ghost btn-sm" id="btn-logout" style="display: none">Sign out</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- Login -->
+      <section id="screen-login" class="screen active">
+        <div class="gate-shell">
+          <div class="gate-progress" aria-hidden="true">
+            <span class="gate-dot is-current" title="Step 1 of 2">1</span>
+            <span class="gate-line"></span>
+            <span class="gate-dot" title="Step 2 of 2">2</span>
+          </div>
+          <div class="card card-elevated gate-card gate-card-auth step-animate">
+            <p class="gate-step-label">Step 1 of 2 · Student code</p>
+            <h1 class="gate-heading">Sign in</h1>
+            <p class="gate-lead">
+              Use the code issued by FlyBy. You will choose your aircraft on the next screen.
+            </p>
+            <label class="gate-field-label" for="student-code">Student code</label>
+            <input
+              id="student-code"
+              class="gate-input-code"
+              type="text"
+              autocomplete="username"
+              placeholder="FLYBY"
+              spellcheck="false"
+            />
+            <p id="login-error" class="error-msg gate-error" role="alert"></p>
+            <button type="button" class="btn btn-primary btn-lg gate-btn-full" id="btn-login">Continue</button>
+            <details class="gate-demo">
+              <summary>Demo codes (training)</summary>
+              <p class="gate-demo-body">
+                Try <code>FLYBY</code>, <code>DEMO</code>, <code>ETUDIANT</code>, or <code>FB2025</code>. Replace with your
+                school’s real authentication when you go live.
+              </p>
+            </details>
+          </div>
+        </div>
+      </section>
+
+      <!-- Aircraft -->
+      <section id="screen-plane" class="screen">
+        <div class="gate-shell gate-shell-wide">
+          <div class="gate-progress" aria-hidden="true">
+            <span class="gate-dot is-done" title="Step 1 done">1</span>
+            <span class="gate-line gate-line-active"></span>
+            <span class="gate-dot is-current" title="Step 2 of 2">2</span>
+          </div>
+          <div class="card card-elevated gate-card gate-card-plane step-animate">
+            <p class="gate-step-label">Step 2 of 2 · Aircraft</p>
+            <h1 class="gate-heading">Choose your aircraft</h1>
+            <p class="gate-lead gate-lead-wide">
+              Tap a card to select. Performance tables and runway list match the type you pick (CRUZ or P2008).
+            </p>
+            <div class="plane-grid plane-grid-gate">
+              <div class="plane-option" id="plane-cruz" role="button" tabindex="0" aria-pressed="false">
+                <div class="plane-option-media">
+                  <img src="images/cruz.png" alt="" />
+                </div>
+                <div class="plane-option-body">
+                  <h3 class="plane-option-title">PS-28 Cruiser</h3>
+                  <p class="plane-option-meta">CRUZ — cruise performance set</p>
+                </div>
+                <span class="plane-option-check" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.25 5.625L8.125 13.75L3.75 9.375" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+              <div class="plane-option" id="plane-p2008" role="button" tabindex="0" aria-pressed="false">
+                <div class="plane-option-media">
+                  <img src="images/p2008.png" alt="" />
+                </div>
+                <div class="plane-option-body">
+                  <h3 class="plane-option-title">Tecnam P2008</h3>
+                  <p class="plane-option-meta">P2008 — high-wing performance set</p>
+                </div>
+                <span class="plane-option-check" aria-hidden="true">
+                  <svg width="20" height="20" viewBox="0 0 20 20" fill="none"><path d="M16.25 5.625L8.125 13.75L3.75 9.375" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                </span>
+              </div>
+            </div>
+            <p class="gate-plane-hint">Select a type above, then open the calculator.</p>
+            <button type="button" class="btn btn-primary btn-lg gate-btn-full" id="btn-plane-next" disabled>
+              Continue to calculator
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Wizard + results -->
+      <section id="screen-dashboard" class="screen">
+        <div class="layout-wide">
+          <div class="section-intro">
+            <h1 class="page-title">Performance calculator</h1>
+            <p class="page-subtitle">
+              Complete each step. Your required distances and rate of climb appear in the summary at the end.
+            </p>
+          </div>
+
+          <nav class="stepper" id="stepper" aria-label="Calculator steps">
+            <ol class="stepper-list">
+              <li>
+                <button type="button" class="stepper-item is-active" data-step="1" aria-current="step">
+                  <span class="stepper-num">1</span>
+                  <span class="stepper-label">Runway</span>
+                </button>
+              </li>
+              <li class="stepper-connector" aria-hidden="true"></li>
+              <li>
+                <button type="button" class="stepper-item" data-step="2" disabled>
+                  <span class="stepper-num">2</span>
+                  <span class="stepper-label">Atmosphere</span>
+                </button>
+              </li>
+              <li class="stepper-connector" aria-hidden="true"></li>
+              <li>
+                <button type="button" class="stepper-item" data-step="3" disabled>
+                  <span class="stepper-num">3</span>
+                  <span class="stepper-label">Wind</span>
+                </button>
+              </li>
+              <li class="stepper-connector" aria-hidden="true"></li>
+              <li>
+                <button type="button" class="stepper-item" data-step="4" disabled>
+                  <span class="stepper-num">4</span>
+                  <span class="stepper-label">Results</span>
+                </button>
+              </li>
+            </ol>
+          </nav>
+
+          <div class="wizard-panels">
+            <!-- Step 1 -->
+            <article class="panel step-panel is-visible" id="panel-step-1" data-panel="1">
+              <div class="panel-header">
+                <span class="panel-badge">Step 1</span>
+                <h2 class="panel-title">Runway &amp; airport</h2>
+                <p class="panel-desc">Choose the runway you will use. Published lengths (TORA, TODA, LDA) drive margin lines in your summary.</p>
+              </div>
+              <div class="panel-body">
+                <div class="field-row">
+                  <label for="airport">Airport / runway</label>
+                  <select id="airport" class="input-wide"></select>
+                  <div id="runway-preview" class="runway-preview" hidden></div>
+                  <p id="wiz-error-1" class="error-msg" role="alert"></p>
+                </div>
+              </div>
+              <div class="panel-footer">
+                <span></span>
+                <button type="button" class="btn btn-primary" id="btn-wiz-1-next">Continue</button>
+              </div>
+            </article>
+
+            <!-- Step 2 -->
+            <article class="panel step-panel" id="panel-step-2" data-panel="2" hidden>
+              <div class="panel-header">
+                <span class="panel-badge">Step 2</span>
+                <h2 class="panel-title">Atmosphere</h2>
+                <p class="panel-desc">QNH and outside air temperature set pressure altitude and density altitude for the performance tables.</p>
+              </div>
+              <div class="panel-body">
+                <div class="grid-2">
+                  <div class="field-row">
+                    <label for="qnh">QNH (hPa)</label>
+                    <input id="qnh" type="number" step="0.01" placeholder="1013.25" inputmode="decimal" />
+                  </div>
+                  <div class="field-row">
+                    <label for="oat">OAT (°C)</label>
+                    <input id="oat" type="number" step="0.1" placeholder="15" inputmode="decimal" />
+                  </div>
+                </div>
+                <p id="wiz-error-2" class="error-msg" role="alert"></p>
+                <div class="quick-actions" role="group" aria-label="Saved weather">
+                  <button type="button" class="btn btn-ghost btn-sm" id="btn-restore-wx">Restore last weather</button>
+                </div>
+              </div>
+              <div class="panel-footer">
+                <button type="button" class="btn btn-ghost" id="btn-wiz-2-back">Back</button>
+                <button type="button" class="btn btn-primary" id="btn-wiz-2-next">Continue</button>
+              </div>
+            </article>
+
+            <!-- Step 3 -->
+            <article class="panel step-panel" id="panel-step-3" data-panel="3" hidden>
+              <div class="panel-header">
+                <span class="panel-badge">Step 3</span>
+                <h2 class="panel-title">Wind</h2>
+                <p class="panel-desc">Wind direction is magnetic, <strong>from</strong> which the wind blows. We resolve crosswind and headwind relative to runway QFU.</p>
+              </div>
+              <div class="panel-body">
+                <div class="grid-2">
+                  <div class="field-row">
+                    <label for="wind-dir">Wind direction (°)</label>
+                    <input id="wind-dir" type="number" step="1" placeholder="270" />
+                    <span class="field-hint">Direction wind is coming from</span>
+                  </div>
+                  <div class="field-row">
+                    <label for="wind-vel">Wind speed (kt)</label>
+                    <input id="wind-vel" type="number" step="0.1" placeholder="12" inputmode="decimal" />
+                  </div>
+                </div>
+                <div class="field-row field-row-toggle" id="paved-row">
+                  <label class="toggle">
+                    <input id="paved" type="checkbox" checked />
+                    <span class="toggle-ui" aria-hidden="true"></span>
+                    <span class="toggle-text">Paved runway (P2008 paved factor from POH sheet)</span>
+                  </label>
+                </div>
+                <p id="wiz-error-3" class="error-msg" role="alert"></p>
+              </div>
+              <div class="panel-footer">
+                <button type="button" class="btn btn-ghost" id="btn-wiz-3-back">Back</button>
+                <button type="button" class="btn btn-primary btn-accent" id="btn-calc">Calculate performance</button>
+              </div>
+            </article>
+          </div>
+
+          <!-- Results (end of flow) -->
+          <div class="results-shell" id="results-shell" hidden>
+            <div class="results-hero step-animate" id="results-hero">
+              <div class="results-hero-top">
+                <span class="panel-badge panel-badge-light">Step 4 — Summary</span>
+                <h2 class="results-hero-title">Performance snapshot</h2>
+                <p class="results-hero-lead" id="results-context"></p>
+              </div>
+              <div class="kpi-grid" id="results-kpis"></div>
+              <div class="results-toolbar">
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-copy-summary" title="Copy all numbers to clipboard">Copy summary</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-download-json" title="Download result as JSON">Download JSON</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="btn-print-report" title="Print this report">Print report</button>
+                <span class="copy-toast" id="copy-toast" hidden>Copied to clipboard</span>
+              </div>
+            </div>
+
+            <div class="panel panel-visuals step-animate" id="panel-visuals">
+              <div class="panel-header panel-header-tight">
+                <h3 class="panel-title panel-title-sm">Runway &amp; wind picture</h3>
+                <p class="panel-desc panel-desc-sm">
+                  Published lengths vs required distances (take-off from threshold). Wind arrow shows flow direction; runway points in QFU direction.
+                </p>
+              </div>
+              <div class="visuals-grid">
+                <div class="visuals-runway">
+                  <div id="runway-diagram" class="runway-diagram-host" aria-live="polite"></div>
+                </div>
+                <div class="visuals-wind">
+                  <div id="wind-rose" class="wind-rose-host" aria-live="polite"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="panel panel-results-detail step-animate">
+              <div class="panel-header panel-header-tight">
+                <h3 class="panel-title panel-title-sm">Full breakdown</h3>
+                <p class="panel-desc panel-desc-sm">Altitudes, wind components, runway margins, and limits.</p>
+              </div>
+              <div class="panel-body panel-body-flush">
+                <p id="results-empty" class="results-placeholder">Complete the steps above, then run the calculation.</p>
+                <div id="results-table-wrap"></div>
+                <div id="results-extra"></div>
+              </div>
+              <p class="fine-print fine-print-inset">
+                Training aid only — always cross-check the manufacturer’s AFM/POH, NOTAMs, and your own aeronautical
+                decision-making. Figures reproduce the school workbook (pressure/density altitude, bilinear tables, wind
+                corrections).
+              </p>
+            </div>
+
+            <div class="actions-row actions-row-center">
+              <button type="button" class="btn btn-ghost" id="btn-new-calc">Edit inputs</button>
+              <button type="button" class="btn btn-primary" id="btn-calc-again">Recalculate</button>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="layout-wide footer-inner">
+        <span>FlyBy Flight School — student tools</span>
+        <span class="footer-dot" aria-hidden="true"></span>
+        <span>Not for operational use without instructor approval</span>
+      </div>
+    </footer>
+
+    <script src="js/data.js"></script>
+    <script src="js/calc.js"></script>
+    <script src="js/flyby-visuals.js"></script>
+    <script src="js/app.js"></script>
+  </body>
+</html>
